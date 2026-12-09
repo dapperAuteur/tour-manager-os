@@ -7,13 +7,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isSuperAdmin } from '@/lib/auth/super-admin'
 import { mirrorFeedbackToInbox } from '@/lib/feedback/inbox-mirror'
-
-/** Best-effort human name from Supabase user metadata, for the Inbox mirror. */
-function displayNameOf(user: { user_metadata?: Record<string, unknown> }): string | null {
-  const m = user.user_metadata ?? {}
-  const n = m.display_name ?? m.full_name ?? m.name
-  return typeof n === 'string' && n.trim() ? n : null
-}
+import { displayNameOf } from '@/lib/feedback/display-name'
 
 export async function createFeedbackThread(formData: FormData) {
   const supabase = await createClient()
