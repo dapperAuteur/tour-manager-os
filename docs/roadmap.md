@@ -3,7 +3,7 @@ app: tour
 name: Tour Manager OS
 stage: beta
 url: https://tour.witus.online
-updated: 2026-10-30
+updated: 2026-12-14
 ---
 
 ## Live now
@@ -24,6 +24,7 @@ updated: 2026-10-30
 ## In progress
 - Sign in with WitUS (branch feat/witus-sign-in)
 - Migrations applied by CI on merge, with a migration ledger and a fresh database password each run (branch feat/migrate-workflow)
+- Sign-up checks the email with the WitUS Inbox's rule before the account is made (branch fix/signup-inbox-email-check, task 55)
 
 ## Next
 - Finish and turn on Sign in with WitUS

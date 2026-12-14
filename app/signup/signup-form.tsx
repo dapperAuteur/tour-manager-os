@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { Check, X } from 'lucide-react'
-import { createClient } from '@/lib/supabase/client'
+import { signUpWithEmail, type SignUpResult } from '@/lib/auth/signup-action'
 
 const PASSWORD_MIN_LENGTH = 16
 const MAX_REPEATED_CHARS = 3
@@ -51,24 +51,24 @@ export function SignupForm() {
 
     setLoading(true)
 
-    const supabase = createClient()
-    const { error: authError } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          // Trimmed so a padded name is not stored as typed (the Inbox mirror reads it).
-          display_name: displayName.trim(),
-        },
-      },
-    })
-
-    if (authError) {
-      setError(authError.message)
+    // The account is created on the server, which first checks the email with the WitUS Inbox's
+    // rule (lib/auth/signup-action.ts), so every account's address is one BAM can reply to.
+    let result: SignUpResult
+    try {
+      result = await signUpWithEmail({ email, password, displayName })
+    } catch {
+      setError('Something went wrong. Check your connection and try again.')
       setLoading(false)
       return
     }
 
+    if (!result.ok) {
+      setError(result.error)
+      setLoading(false)
+      return
+    }
+
+    setEmail(result.email)
     setSuccess(true)
     setLoading(false)
   }
