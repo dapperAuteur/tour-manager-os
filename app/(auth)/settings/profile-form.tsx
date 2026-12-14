@@ -51,6 +51,7 @@ export function ProfileForm({ user, profile }: ProfileFormProps) {
           id="display_name"
           name="display_name"
           type="text"
+          maxLength={255}
           defaultValue={profile?.display_name || user.user_metadata?.display_name || ''}
           className="w-full rounded-lg border border-border-default bg-surface px-3 py-2 text-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:bg-surface-alt"
         />

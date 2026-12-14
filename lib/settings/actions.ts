@@ -2,13 +2,19 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { INBOX_NAME_MAX } from '@/lib/inbox-contract'
 
 export async function updateProfile(formData: FormData) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'Not authenticated' }
 
-  const displayName = formData.get('display_name') as string
+  // Trimmed, and blank saved as null (not ''), so the WitUS Inbox mirror never gets a blank
+  // name. Capped at the Inbox's 255-character name limit with a message the user can act on.
+  const displayName = String(formData.get('display_name') ?? '').trim() || null
+  if (displayName && displayName.length > INBOX_NAME_MAX) {
+    return { error: `Display name must be ${INBOX_NAME_MAX} characters or fewer.` }
+  }
   const bio = formData.get('bio') as string
   const phone = formData.get('phone') as string
 
@@ -17,7 +23,7 @@ export async function updateProfile(formData: FormData) {
     .from('user_profiles')
     .upsert({
       id: user.id,
-      display_name: displayName || null,
+      display_name: displayName,
       bio: bio || null,
       phone: phone || null,
     })

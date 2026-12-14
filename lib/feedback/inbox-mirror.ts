@@ -1,4 +1,5 @@
 import { sendToInbox } from '@/lib/inbox-sender'
+import { toInboxContract } from '@/lib/inbox-contract'
 
 /**
  * Mirror an in-app feedback submission into the WitUS Inbox so BAM triages
@@ -8,6 +9,11 @@ import { sendToInbox } from '@/lib/inbox-sender'
  * down/unconfigured Inbox must not break the user's submission.
  *
  * Call via `after()` (next/server) so it runs after the response is sent.
+ *
+ * Every submission goes through `toInboxContract` (lib/inbox-contract.ts) first, so a blank
+ * name, a name over 255 characters, or an address the Inbox would refuse is left out or cut
+ * instead of costing the whole mirror a 400. A refusal is logged with source, form_type and
+ * HTTP status only (never the email, name or body) and is not retried: a 4xx is permanent.
  */
 
 // feedback_threads.category → Inbox form_type (aligns with the Triage agent's
@@ -47,7 +53,7 @@ export async function mirrorFeedbackToInbox(args: MirrorArgs): Promise<void> {
       inboxUrl,
       sourceSlug,
       hmacSecret,
-      submission: {
+      submission: toInboxContract({
         form_type: formType,
         // Bugs ride the high-priority lane so Triage can SMS-escalate.
         priority: args.category === 'bug' ? 'high' : 'normal',
@@ -62,7 +68,7 @@ export async function mirrorFeedbackToInbox(args: MirrorArgs): Promise<void> {
           app: 'tour-witus',
           url: `https://tour.witus.online/feedback/${args.threadId}`,
         },
-      },
+      }),
     })
     if (!result.ok) {
       // Log only non-sensitive routing fields — never body/secret/signature.

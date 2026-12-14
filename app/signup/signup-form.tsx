@@ -38,6 +38,12 @@ export function SignupForm() {
     e.preventDefault()
     setError('')
 
+    // HTML `required` accepts a name of only spaces; refuse it here with a clear message.
+    if (!displayName.trim()) {
+      setError('Enter your name.')
+      return
+    }
+
     if (!passwordValid) {
       setError('Password does not meet all requirements.')
       return
@@ -51,7 +57,8 @@ export function SignupForm() {
       password,
       options: {
         data: {
-          display_name: displayName,
+          // Trimmed so a padded name is not stored as typed (the Inbox mirror reads it).
+          display_name: displayName.trim(),
         },
       },
     })
@@ -95,6 +102,7 @@ export function SignupForm() {
           required
           aria-required="true"
           value={displayName}
+          maxLength={255}
           onChange={(e) => setDisplayName(e.target.value)}
           className="w-full rounded-lg border border-border-default bg-surface px-3 py-2 text-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:bg-surface-alt"
           placeholder="Your name"
